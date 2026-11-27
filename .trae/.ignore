@@ -1,0 +1,51 @@
+# TRAE 额外忽略规则（.gitignore 已自动生效，此处只补充未覆盖项）
+# 语法同 .gitignore：支持 # 注释、* 通配、**/ 递归、! 反选
+
+# 1. 依赖与构建输出（多模块 + 多前端工程，兜底递归）
+**/node_modules/
+**/dist/
+**/target/
+**/.npm-cache/
+**/.pnpm-store/
+
+# 2. 本地打包/调试临时目录（jar 解包产物、构建脚本、运行日志）
+/tmp-jar-fix/
+
+# 3. 日志与运行时调试产物
+*.log
+/dev-error.txt
+/dev-output.txt
+/zhurong-admin-ui-v3/dev-error.txt
+/zhurong-admin-ui-v3/dev-output.txt
+/zhurong-admin-ui-v3/stats.html
+
+# 4. 本地数据库转储与导出
+/.dev/dumps/
+
+# 5. 模拟器运行输出（保留占位文件）
+/simulator/output/*
+!/simulator/output/.gitkeep
+/simulator/logs/*
+!/simulator/logs/.gitkeep
+
+# 6. 周报与二进制文档（体积大、无索引收益）
+/docs/周报/
+**/*.pdf
+**/*.doc
+**/*.docx
+**/*.xls
+**/*.xlsx
+**/*.ppt
+**/*.pptx
+**/*.zip
+**/*.7z
+**/*.rar
+
+# 7. 本地 AI 工具缓存与工作区状态
+.memsearch/
+.claude/
+.agents/
+.specify/
+.superpowers/
+.dsh/
+.openidea/

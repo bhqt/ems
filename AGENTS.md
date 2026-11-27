@@ -145,3 +145,32 @@ zhurong-admin-ui/           # Vue 2 前端
 
 - 用户名: `admin`
 - 密码: `123456`
+
+<!-- BEGIN trae-sync:project-memory -->
+## 项目约束与经验（迁移自 Trae memory/projects/-d-code-gitcp-inspur-ems-deep-ems0--p2-8a032390b1e8f1aca10b/project_memory.md）
+
+## Hard Constraints
+- Local development must use shared-infra middleware (D:\code\shared-infra) with localhost connections
+- Production deployment scripts (docker-compose-54.yml) must remain unchanged
+- TDengine 3.3.6.13 requires password complexity (uppercase, lowercase, numbers/special characters) and does not support 'CREATE USER IF NOT EXISTS'
+- Do not override TDengine root password with TAOS_ROOT_PASSWORD (causes entrypoint login failure and restart loop)
+- Do not use custom command with TDengine container (conflicts with built-in entrypoint)
+
+## Engineering Conventions
+- Backend local development uses 'local' profile with application-local.yml (classpath:zhurong-ems-admin/src/main/resources/)
+- Frontend dev server runs on port 9029 (npm run dev in zhurong-admin-ui); local backend on 18088 (NOT 8088, Hyper-V reserved range). Frontend VUE_APP_BASE_API / vue.config.js proxy target = http://localhost:18088/autoee-iot-ems
+- Frontend login token cookie key is 'Admin-Token-ems-20080'; local captcha is disabled (captchaEnabled=false)
+- Vue 2.6 templates must use v-bind (:yName) instead of mustache interpolation in attributes
+- MySQL data migration from original volume uses temporary read-only container (ems-mysql-export.yml) to avoid port conflicts
+- Spec 驱动开发：根目录 spec.md（规格）/ checklist.md（验收清单）/ tasks.md（任务拆解）为开发依据
+- 医院智慧能源决策系统为加性开发：原系统全部功能保留不改，新增模块/页面叠加开发；数据采集走 IOT 平台 HTTP 回调（非 MQTT）
+
+## Lessons Learned
+- shared-infra Redis has password 'difyai123456' (initial assumption of no password was incorrect)
+- Pointing additional-location to entire resources directory triggers YAML errors from Maven placeholder filtering
+- TDengine 3.3.6.13 image's built-in entrypoint automatically initializes SQL files and starts taosd
+- 前端动态路由（RuoYi /getRouters + filterAsyncRouter + router.addRoutes，见 zhurong-admin-ui/src/store/modules/permission.js）两个易踩坑：① sidebar 与 rewrite 两次 filterAsyncRouter 必须各用独立去重 Set，共享会导致 rewriteRoutes 被同名 dedup 清空、所有菜单 404；② 后端 sys_menu 存在跨菜单重名 name（Monitor×3/Config×2/Dashboard×2/Charging-station×2），vue-router 3.4.9 matcher 同名后注册覆盖先注册，已在 filterAsyncRouter 内对重复 name 自动改名 name_path 规避
+- 目录型菜单裸路径（如 /monitor）404 是预期：后端 redirect='noRedirect' 仅表示面包屑不可点，会被 * 兜底到 404；判断路由是否正常永远看叶子 URL（/monitor/online），不要看裸目录。外链菜单 http(s):// 开头经 SidebarItem.resolvePath 新标签打开，不进 vue-router
+- store.state.permission.routes 有数据 ≠ 路由已注册进 matcher；HMR 改路由代码后必须整页刷新/重登触发路由守卫。排查可用 node require 项目真实 vue-router + 真实 /getRouters 数据跑 addRoutes 后 router.match() 复现，详见 docs/部署指南/前端开发发布经验.md 第 9 节
+- 清理 node 进程勿用 Get-Process node | Stop-Process（会误杀 9029 dev server）；按 CommandLine 过滤 vue-cli/webpack
+<!-- END trae-sync:project-memory -->
